@@ -11,14 +11,18 @@ import { ParsedJdSchema } from '../src/types/jd.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+console.log(__filename);
+console.log(__dirname);
 
 async function runTests() {
   console.log('🧪 Running automated verification for Node 1: JD Parser & Visualizer...\n');
 
   const fixturePath = path.resolve(__dirname, 'fixtures/sampleJd.txt');
+  console.log(fixturePath)
   if (!fs.existsSync(fixturePath)) {
     throw new Error(`Fixture not found: ${fixturePath}`);
   }
+  
 
   const sampleJdText = fs.readFileSync(fixturePath, 'utf-8');
   console.log(`📄 Loaded sample JD fixture (${sampleJdText.length} characters)`);
