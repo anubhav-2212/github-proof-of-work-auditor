@@ -8,6 +8,7 @@
     "test:jd": "tsx test/parseJd.test.ts",
     "test:triage": "tsx test/triageRepos.test.ts",
     "test:audit": "tsx test/auditRepo.test.ts",
+    "test:verify": "tsx test/verifyCitations.test.ts",
     "parse-jd": "tsx src/cli.ts parse-jd"
   },
   "keywords": [],
