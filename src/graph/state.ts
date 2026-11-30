@@ -2,6 +2,7 @@ import { Annotation } from '@langchain/langgraph';
 import type { ParsedJd } from '../types/jd.js';
 import type { TriageRawRepo, ScoredRepo } from '../types/triage.js';
 import type { RepoAuditResult } from '../types/evidence.js';
+import type { VerifiedRepoAuditResult } from '../utils/citationVerifier.js';
 
 export const AuditorState = Annotation.Root({
   // Job Description inputs and parsed outputs
@@ -23,6 +24,12 @@ export const AuditorState = Annotation.Root({
 
   // Node 3 Audit outputs
   repoAudits: Annotation<RepoAuditResult[]>({
+    reducer: (curr, update) => curr.concat(update),
+    default: () => [],
+  }),
+
+  // Node 4 Verified Citations outputs
+  verifiedRepoAudits: Annotation<VerifiedRepoAuditResult[]>({
     reducer: (curr, update) => curr.concat(update),
     default: () => [],
   }),
