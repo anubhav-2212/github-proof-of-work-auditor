@@ -3,6 +3,7 @@ import type { ParsedJd } from '../types/jd.js';
 import type { TriageRawRepo, ScoredRepo } from '../types/triage.js';
 import type { RepoAuditResult } from '../types/evidence.js';
 import type { VerifiedRepoAuditResult } from '../utils/citationVerifier.js';
+import type { AuditReport } from '../types/report.js';
 
 export const AuditorState = Annotation.Root({
   // Job Description inputs and parsed outputs
@@ -33,6 +34,9 @@ export const AuditorState = Annotation.Root({
     reducer: (curr, update) => curr.concat(update),
     default: () => [],
   }),
+
+  // Node 5 Final Report
+  finalReport: Annotation<AuditReport | undefined>(),
 
   // GitHub audit target parameters (for single-repo or take-home mode)
   targetOwner: Annotation<string | undefined>(),

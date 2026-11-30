@@ -5,7 +5,7 @@ import { parseJobDescription } from '../src/nodes/parseJdNode.js';
 import { triageCandidateRepos } from '../src/nodes/triageReposNode.js';
 import { auditSingleRepo } from '../src/nodes/auditRepoNode.js';
 import { verifyCitationsForRepo } from '../src/nodes/verifyCitationsNode.js';
-import type { RepoAuditResult } from '../types/evidence.js';
+import type { RepoAuditResult } from '../src/types/evidence.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
