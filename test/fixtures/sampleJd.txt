@@ -1,29 +1,41 @@
-Job Title: Senior Backend Engineer - High-Throughput Distributed Systems
-Location: Remote
-Company: Nexus Infrastructure Labs
-Experience Level: Senior (5+ years)
+Job Title: Founder's Office Intern (AI & Automations)
+Company: Outbox Labs
+Role Type: Internship / Founder's Office
 
-About the Role:
-Nexus Labs is building a next-generation real-time distributed data synchronization engine. We are seeking an exceptional Senior Backend Engineer to design, build, and optimize high-concurrency microservices, consensus protocols, and event streaming architectures capable of handling 500k+ events/sec with sub-millisecond latencies.
+About the role:
+This isn't a typical internship. At Outbox Labs, we are building products that help businesses grow faster through automation, AI, and modern SaaS.
 
-Must-Have Requirements:
-- 5+ years of production experience building distributed backend systems in Go (Golang) or Rust.
-- Deep expertise in PostgreSQL or MySQL, including schema modeling, distributed locks, query optimization, and connection pooling.
-- Production experience designing and deploying microservices using Kubernetes (K8s), Docker, and Helm.
-- Solid understanding of distributed system fundamentals: consensus algorithms (Raft/Paxos), CAP theorem, event-driven architecture, and eventual consistency.
-- Strong proficiency in writing unit tests, integration tests, and benchmarks with high test coverage.
-- Hands-on experience designing and optimizing high-performance gRPC and RESTful APIs with protocol buffers (Protobuf).
+As a Founder's Office Intern, you won't be confined to one department. You will work directly with the founder and leadership team, solving real business problems across growth, operations, customer success, product, GTM, and execution.
 
-Nice-to-Have / Preferred Qualifications:
-- Experience with Apache Kafka or Redpanda for event streaming and pub/sub at scale.
-- Familiarity with Redis or Memcached for low-latency in-memory caching and session clustering.
-- Experience with Infrastructure-as-Code using Terraform or Pulumi.
-- Exposure to observability platforms like Prometheus, Grafana, OpenTelemetry, and Jaeger.
-- Contributions to open-source systems software or developer tooling.
-- Basic understanding of cryptographic primitives (hashing, digital signatures, Merkle trees) is a plus.
+Some days you will improve an internal process. Other days you will help launch a new initiative, automate workflows, analyze customer feedback, or build systems that scale the company.
 
-Key Responsibilities:
-- Architect and maintain fault-tolerant, horizontally scalable backend microservices.
-- Lead performance benchmarking and latency reduction efforts across data pipelines.
-- Collaborate with frontend and DevOps engineers to streamline CI/CD delivery.
-- Conduct thorough peer code reviews and uphold rigorous engineering standards.
+If you are looking for a place where every week looks different, you will fit right in.
+
+What You Will Do:
+You will work wherever the business needs you the most.
+- Build AI-powered workflows to automate operations.
+- Research competitors and identify growth opportunities.
+- Improve user onboarding and internal processes.
+- Coordinate cross-functional projects with different teams.
+- Work on GTM initiatives, partnerships, or product launches.
+- Turn messy ideas into structured execution plans.
+There is no fixed playbook. That's intentional.
+
+Candidate Profile & Requirements:
+We are looking for people who are naturally curious and enjoy solving problems.
+- Proven experience in AI implementation and automations.
+- Think in systems rather than tasks.
+- Hands-on experience building prototypes, MVPs, and modern productivity tooling.
+- Comfort with APIs, scripting, LLM integrations, and workflow automation.
+- Learn quickly and adapt even faster.
+- Are comfortable using AI and modern productivity tools.
+- Can communicate ideas clearly both verbally and in writing.
+- Enjoy ownership instead of constant supervision.
+- Love startups, technology, and building things from scratch.
+- Want to become a founder, operator, product leader, or entrepreneur someday.
+
+The Honest Part:
+- Fast-Paced Environment: Thrive in a dynamic and innovative setting.
+- Accelerated Growth & Rewards: Enjoy rapid career growth and recognition.
+- Accessible Management: Work closely with approachable and supportive leadership.
+- Industry Leaders: Collaborate with some of the best minds in the industry.
