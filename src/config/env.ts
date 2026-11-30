@@ -4,7 +4,7 @@ dotenv.config();
 export interface Config {
   geminiApiKey: string;
   geminiModel: string;
-  githubToken?: string;
+  githubToken?: string | undefined;
   logLevel: string;
 }
 

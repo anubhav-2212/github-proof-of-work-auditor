@@ -1,12 +1,26 @@
 import { Annotation } from '@langchain/langgraph';
 import type { ParsedJd } from '../types/jd.js';
+import type { TriageRawRepo, ScoredRepo } from '../types/triage.js';
 
 export const AuditorState = Annotation.Root({
   // Job Description inputs and parsed outputs
   jdRaw: Annotation<string>(),
   jdParsed: Annotation<ParsedJd | undefined>(),
 
-  // GitHub audit target parameters (for subsequent nodes)
+  // Candidate identifiers
+  candidateUsername: Annotation<string | undefined>(),
+
+  // Node 2 Triage outputs
+  candidateRepos: Annotation<TriageRawRepo[]>({
+    reducer: (_, update) => update,
+    default: () => [],
+  }),
+  shortlistedRepos: Annotation<ScoredRepo[]>({
+    reducer: (_, update) => update,
+    default: () => [],
+  }),
+
+  // GitHub audit target parameters (for single-repo or take-home mode)
   targetOwner: Annotation<string | undefined>(),
   targetRepo: Annotation<string | undefined>(),
   targetAuthor: Annotation<string | undefined>(),
