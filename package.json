@@ -12,6 +12,7 @@
     "test:audit": "tsx test/auditRepo.test.ts",
     "test:verify": "tsx test/verifyCitations.test.ts",
     "test:report": "tsx test/synthesizeReport.test.ts",
+    "test:api": "tsx test/apiServer.test.ts",
     "audit": "tsx src/cli.ts audit",
     "parse-jd": "tsx src/cli.ts parse-jd"
   },
