@@ -9,6 +9,7 @@
     "test:triage": "tsx test/triageRepos.test.ts",
     "test:audit": "tsx test/auditRepo.test.ts",
     "test:verify": "tsx test/verifyCitations.test.ts",
+    "test:report": "tsx test/synthesizeReport.test.ts",
     "parse-jd": "tsx src/cli.ts parse-jd"
   },
   "keywords": [],
