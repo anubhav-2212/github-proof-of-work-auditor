@@ -4,8 +4,13 @@ import { parseJobDescription } from './nodes/parseJdNode.js';
 import {
   formatJdTwoColumnTerminal,
   formatJdTwoColumnMarkdown,
-  formatJdJson
+  formatJdJson,
 } from './formatters/jdTableFormatter.js';
+import { runFullAudit } from './graph/auditorGraph.js';
+import {
+  formatAuditReportTerminal,
+  formatAuditReportMarkdown,
+} from './formatters/auditReportFormatter.js';
 
 async function readInput(filePath?: string): Promise<string> {
   if (filePath) {
@@ -21,13 +26,15 @@ async function readInput(filePath?: string): Promise<string> {
     return new Promise((resolve, reject) => {
       let data = '';
       process.stdin.setEncoding('utf-8');
-      process.stdin.on('data', chunk => { data += chunk; });
+      process.stdin.on('data', (chunk) => {
+        data += chunk;
+      });
       process.stdin.on('end', () => resolve(data));
-      process.stdin.on('error', err => reject(err));
+      process.stdin.on('error', (err) => reject(err));
     });
   }
 
-  throw new Error('No input provided. Provide a file path (e.g. `npx tsx src/cli.ts parse-jd path/to/jd.txt`) or pipe via stdin.');
+  throw new Error('No input provided. Provide a file path or pipe via stdin.');
 }
 
 function parseCliArgs() {
@@ -35,6 +42,7 @@ function parseCliArgs() {
   const command = args[0];
 
   let filePath: string | undefined;
+  let username: string | undefined;
   let format: 'terminal' | 'md' | 'json' = 'terminal';
   let outPath: string | undefined;
 
@@ -47,42 +55,99 @@ function parseCliArgs() {
       else format = 'terminal';
     } else if (arg === '--out' && i + 1 < args.length) {
       outPath = args[++i];
+    } else if ((arg === '--jd' || arg === '-j') && i + 1 < args.length) {
+      filePath = args[++i];
+    } else if ((arg === '--user' || arg === '-u') && i + 1 < args.length) {
+      username = args[++i];
     } else if (!arg?.startsWith('-') && !filePath) {
       filePath = arg;
     }
   }
 
-  return { command, filePath, format, outPath };
+  return { command, filePath, username, format, outPath };
 }
 
 async function main() {
-  const { command, filePath, format, outPath } = parseCliArgs();
+  const { command, filePath, username, format, outPath } = parseCliArgs();
 
   if (!command || command === 'help' || command === '--help' || command === '-h') {
     console.log(`
 GitHub Proof-of-Work Auditor - CLI
 
 Usage:
+  npx tsx src/cli.ts audit --jd <file> --user <github-username> [options]
   npx tsx src/cli.ts parse-jd [file] [options]
-  cat jd.txt | npx tsx src/cli.ts parse-jd [options]
 
 Commands:
-  parse-jd <file>      Parse a Job Description through Gemini and extract Must-Have vs Nice-to-Have skills
+  audit                Run full 5-node LangGraph audit on a candidate's GitHub profile against a JD
+  parse-jd <file>      Parse a Job Description with Gemini and extract Must-Have vs Nice-to-Have skills
 
 Options:
+  --jd, -j <file>      Path to Job Description text file
+  --user, -u <login>   Candidate GitHub username (e.g. anubhav-2212)
   --format <type>      Output format: 'terminal' (default), 'md', or 'json'
-  --out <path>         Write formatted output to a file instead of stdout
+  --out <path>         Write output to file instead of stdout
   -h, --help           Show this help message
 
 Examples:
-  npx tsx src/cli.ts parse-jd test/fixtures/sampleJd.txt
-  npx tsx src/cli.ts parse-jd test/fixtures/sampleJd.txt --format md --out JD_SKILLS.md
-  cat jd.txt | npx tsx src/cli.ts parse-jd --format json
+  npx tsx src/cli.ts audit --jd test/fixtures/sampleJd.txt --user anubhav-2212
+  npx tsx src/cli.ts audit --jd test/fixtures/sampleJd.txt --user anubhav-2212 --format md --out AUDIT_REPORT.md
+  npx tsx src/cli.ts parse-jd test/fixtures/sampleJd.txt --format md
 `);
     process.exit(0);
   }
 
-  if (command === 'parse-jd') {
+  // Command 1: audit (Full 5-node pipeline)
+  if (command === 'audit') {
+    try {
+      if (!filePath) {
+        console.error('Error: Missing required --jd <file> parameter.');
+        process.exit(1);
+      }
+      if (!username) {
+        console.error('Error: Missing required --user <github-username> parameter.');
+        process.exit(1);
+      }
+
+      const rawJd = await readInput(filePath);
+      console.log(`\n🚀 Initializing GitHub Proof-of-Work LangGraph Pipeline...`);
+      console.log(`👤 Target Candidate: @${username}`);
+      console.log(`📄 Job Description:  ${filePath}\n`);
+
+      const startTime = Date.now();
+      const report = await runFullAudit(rawJd, username, {
+        onProgress: (step, nodeName, desc) => {
+          console.log(`  ⏳ [Step ${step}/5] ${desc}`);
+        },
+      });
+
+      const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
+      console.log(`\n✨ Full 5-Node Audit Pipeline Completed in ${elapsed}s!\n`);
+
+      let output = '';
+      if (format === 'md') {
+        output = formatAuditReportMarkdown(report);
+      } else if (format === 'json') {
+        output = JSON.stringify(report, null, 2);
+      } else {
+        output = formatAuditReportTerminal(report);
+      }
+
+      if (outPath) {
+        const resolvedOut = path.resolve(process.cwd(), outPath);
+        fs.writeFileSync(resolvedOut, output, 'utf-8');
+        console.log(`\n✅ Audit Report saved to: ${resolvedOut}`);
+      } else {
+        console.log('\n' + output);
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error(`\n❌ Audit failed: ${msg}`);
+      process.exit(1);
+    }
+  }
+  // Command 2: parse-jd (Node 1 standalone)
+  else if (command === 'parse-jd') {
     try {
       console.log('⏳ Ingesting and analyzing Job Description with Gemini...');
       const rawText = await readInput(filePath);
@@ -116,7 +181,7 @@ Examples:
       process.exit(1);
     }
   } else {
-    console.error(`Unknown command: ${command}. Run with --help for usage.`);
+    console.error(`Unknown command: "${command}". Run with --help for usage.`);
     process.exit(1);
   }
 }
