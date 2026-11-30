@@ -16,6 +16,8 @@
     "@langchain/core": "^1.4.2",
     "@langchain/google-genai": "^2.3.6",
     "@langchain/langgraph": "^1.7.5",
+    "@octokit/graphql": "^9.0.6",
+    "@octokit/rest": "^22.0.1",
     "dotenv": "^18.0.10",
     "zod": "^4.6.7"
   },
