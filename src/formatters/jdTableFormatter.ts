@@ -1,4 +1,4 @@
-import { ParsedJd, SkillItem } from '../types/jd.js';
+import type { ParsedJd, SkillItem } from '../types/jd.js';
 
 // ANSI color escape codes for terminal formatting
 const colors = {

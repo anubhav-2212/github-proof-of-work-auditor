@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseJobDescription } from '../src/nodes/parseJdNode.js';
 import {
   formatJdTwoColumnTerminal,
@@ -7,6 +8,9 @@ import {
   formatJdJson
 } from '../src/formatters/jdTableFormatter.js';
 import { ParsedJdSchema } from '../src/types/jd.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 async function runTests() {
   console.log('🧪 Running automated verification for Node 1: JD Parser & Visualizer...\n');

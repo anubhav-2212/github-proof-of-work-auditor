@@ -1,7 +1,7 @@
 import { ChatGoogleGenerativeAI } from '@langchain/google-genai';
 import { SystemMessage, HumanMessage } from '@langchain/core/messages';
 import { getConfig } from '../config/env.js';
-import { ParsedJd, ParsedJdSchema } from '../types/jd.js';
+import { type ParsedJd, ParsedJdSchema } from '../types/jd.js';
 import type { AuditorStateType } from '../graph/state.js';
 
 export const JD_EXTRACTION_SYSTEM_PROMPT = `You are an expert technical talent assessor and engineering architect.
