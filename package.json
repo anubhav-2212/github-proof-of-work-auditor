@@ -6,6 +6,8 @@
   "scripts": {
     "start": "tsx src/index.ts",
     "dev": "tsx watch src/index.ts",
+    "dev:web": "cd apps/web && npm run dev",
+    "build:web": "cd apps/web && npm run build",
     "test": "tsx test/parseJd.test.ts",
     "test:jd": "tsx test/parseJd.test.ts",
     "test:triage": "tsx test/triageRepos.test.ts",
