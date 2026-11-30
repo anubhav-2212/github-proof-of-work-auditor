@@ -1,0 +1,29 @@
+Job Title: Senior Backend Engineer - High-Throughput Distributed Systems
+Location: Remote
+Company: Nexus Infrastructure Labs
+Experience Level: Senior (5+ years)
+
+About the Role:
+Nexus Labs is building a next-generation real-time distributed data synchronization engine. We are seeking an exceptional Senior Backend Engineer to design, build, and optimize high-concurrency microservices, consensus protocols, and event streaming architectures capable of handling 500k+ events/sec with sub-millisecond latencies.
+
+Must-Have Requirements:
+- 5+ years of production experience building distributed backend systems in Go (Golang) or Rust.
+- Deep expertise in PostgreSQL or MySQL, including schema modeling, distributed locks, query optimization, and connection pooling.
+- Production experience designing and deploying microservices using Kubernetes (K8s), Docker, and Helm.
+- Solid understanding of distributed system fundamentals: consensus algorithms (Raft/Paxos), CAP theorem, event-driven architecture, and eventual consistency.
+- Strong proficiency in writing unit tests, integration tests, and benchmarks with high test coverage.
+- Hands-on experience designing and optimizing high-performance gRPC and RESTful APIs with protocol buffers (Protobuf).
+
+Nice-to-Have / Preferred Qualifications:
+- Experience with Apache Kafka or Redpanda for event streaming and pub/sub at scale.
+- Familiarity with Redis or Memcached for low-latency in-memory caching and session clustering.
+- Experience with Infrastructure-as-Code using Terraform or Pulumi.
+- Exposure to observability platforms like Prometheus, Grafana, OpenTelemetry, and Jaeger.
+- Contributions to open-source systems software or developer tooling.
+- Basic understanding of cryptographic primitives (hashing, digital signatures, Merkle trees) is a plus.
+
+Key Responsibilities:
+- Architect and maintain fault-tolerant, horizontally scalable backend microservices.
+- Lead performance benchmarking and latency reduction efforts across data pipelines.
+- Collaborate with frontend and DevOps engineers to streamline CI/CD delivery.
+- Conduct thorough peer code reviews and uphold rigorous engineering standards.
