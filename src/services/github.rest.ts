@@ -1,6 +1,7 @@
 import { Octokit } from '@octokit/rest';
 import { getConfig } from '../config/env.js';
 import type { GitHubTreeNode } from '../utils/fileFilter.js';
+import { globalCache } from './cache.service.js';
 
 let octokitInstance: Octokit | null = null;
 
@@ -36,21 +37,25 @@ export async function fetchRepoFileTree(
   repo: string,
   sha: string
 ): Promise<GitHubTreeNode[]> {
-  const octokit = getOctokit();
+  const cacheKey = `tree:${owner}/${repo}@${sha}`;
 
-  try {
-    const response = await octokit.rest.git.getTree({
-      owner,
-      repo,
-      tree_sha: sha,
-      recursive: '1',
-    });
+  return globalCache.getOrSet(cacheKey, async () => {
+    const octokit = getOctokit();
 
-    return (response.data.tree || []) as GitHubTreeNode[];
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Failed to fetch git tree for ${owner}/${repo}@${sha}: ${message}`);
-  }
+    try {
+      const response = await octokit.rest.git.getTree({
+        owner,
+        repo,
+        tree_sha: sha,
+        recursive: '1',
+      });
+
+      return (response.data.tree || []) as GitHubTreeNode[];
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      throw new Error(`Failed to fetch git tree for ${owner}/${repo}@${sha}: ${message}`);
+    }
+  }, 86400); // 24-hour cache for immutable commit trees
 }
 
 /**
@@ -62,30 +67,33 @@ export async function fetchFileContent(
   filePath: string,
   sha: string
 ): Promise<FetchedFileContent | null> {
-  const octokit = getOctokit();
+  const cacheKey = `file:${owner}/${repo}@${sha}:${filePath}`;
 
-  try {
-    const response = await octokit.rest.repos.getContent({
-      owner,
-      repo,
-      path: filePath,
-      ref: sha,
-    });
+  return globalCache.getOrSet(cacheKey, async () => {
+    const octokit = getOctokit();
 
-    if ('content' in response.data && typeof response.data.content === 'string') {
-      const decoded = Buffer.from(response.data.content, 'base64').toString('utf-8');
-      return {
+    try {
+      const response = await octokit.rest.repos.getContent({
+        owner,
+        repo,
         path: filePath,
-        content: decoded,
-        size: response.data.size,
-      };
-    }
+        ref: sha,
+      });
 
-    return null;
-  } catch (error: unknown) {
-    // If file is deleted or inaccessible, return null gracefully
-    return null;
-  }
+      if ('content' in response.data && typeof response.data.content === 'string') {
+        const decoded = Buffer.from(response.data.content, 'base64').toString('utf-8');
+        return {
+          path: filePath,
+          content: decoded,
+          size: response.data.size,
+        };
+      }
+
+      return null;
+    } catch (error: unknown) {
+      return null;
+    }
+  }, 86400); // 24-hour cache for immutable commit file contents
 }
 
 /**
