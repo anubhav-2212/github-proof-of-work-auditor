@@ -1,10 +1,29 @@
 'use client';
 
 import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { Play, Loader2, AlertCircle, User, FileText } from 'lucide-react';
-import { LiveProgressFeed } from '@/components/LiveProgressFeed';
-import { ReportWorkspace } from '@/components/ReportWorkspace';
 import type { AuditReport, ProgressEventPayload } from '@/types';
+
+// Lazy-load SSE progress feed and split-screen report workspace only when an audit runs
+const LiveProgressFeed = dynamic(
+  () => import('@/components/LiveProgressFeed').then((mod) => mod.LiveProgressFeed),
+  { ssr: false }
+);
+
+const ReportWorkspace = dynamic(
+  () => import('@/components/ReportWorkspace').then((mod) => mod.ReportWorkspace),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 animate-pulse space-y-4">
+        <div className="h-5 w-48 bg-zinc-200 dark:bg-zinc-800 rounded" />
+        <div className="h-4 w-72 bg-zinc-100 dark:bg-zinc-800/60 rounded" />
+        <div className="h-64 w-full bg-zinc-100 dark:bg-zinc-800/40 rounded-lg" />
+      </div>
+    ),
+  }
+);
 
 const SAMPLE_OUTBOX_JD = `Job Title: Founder's Office Intern (AI & Automations)
 Company: Outbox Labs

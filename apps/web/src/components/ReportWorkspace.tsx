@@ -1,12 +1,36 @@
 'use client';
 
 import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { Columns2, MessageSquareText, Wrench } from 'lucide-react';
 import { ReportHeader } from './ReportHeader';
 import { EvidenceMatrix } from './EvidenceMatrix';
-import { InterviewQuestions } from './InterviewQuestions';
-import { GapClosingChecklist } from './GapClosingChecklist';
 import type { AuditReport } from '../types';
+
+// Defer secondary tab bundles until the user switches tabs
+const InterviewQuestions = dynamic(
+  () => import('./InterviewQuestions').then((mod) => mod.InterviewQuestions),
+  {
+    loading: () => (
+      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 animate-pulse space-y-3">
+        <div className="h-5 w-56 bg-zinc-200 dark:bg-zinc-800 rounded" />
+        <div className="h-24 w-full bg-zinc-100 dark:bg-zinc-800/50 rounded-lg" />
+      </div>
+    ),
+  }
+);
+
+const GapClosingChecklist = dynamic(
+  () => import('./GapClosingChecklist').then((mod) => mod.GapClosingChecklist),
+  {
+    loading: () => (
+      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 animate-pulse space-y-3">
+        <div className="h-5 w-56 bg-zinc-200 dark:bg-zinc-800 rounded" />
+        <div className="h-24 w-full bg-zinc-100 dark:bg-zinc-800/50 rounded-lg" />
+      </div>
+    ),
+  }
+);
 
 interface ReportWorkspaceProps {
   report: AuditReport;
