@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { HelpCircle, ChevronDown, ChevronUp, Sparkles, Code2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Code2, CheckCircle2 } from 'lucide-react';
 import type { InterviewQuestion } from '../types';
 
 interface InterviewQuestionsProps {
@@ -9,88 +9,83 @@ interface InterviewQuestionsProps {
 }
 
 export function InterviewQuestions({ questions }: InterviewQuestionsProps) {
-  const [expandedIndices, setExpandedIndices] = useState<number[]>([0]);
+  const [expandedIndices, setExpandedIndices] = useState<number[]>([0, 1, 2]);
 
   const toggleExpand = (idx: number) => {
-    if (expandedIndices.includes(idx)) {
-      setExpandedIndices(expandedIndices.filter((i) => i !== idx));
-    } else {
-      setExpandedIndices([...expandedIndices, idx]);
-    }
+    setExpandedIndices((prev) =>
+      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+    );
   };
 
   return (
-    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
-      <div className="border-b border-slate-800/80 pb-5 mb-6">
-        <div className="flex items-center space-x-2.5">
-          <div className="p-2 bg-purple-500/10 border border-purple-500/20 rounded-lg text-purple-400">
-            <Sparkles className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="text-lg font-bold text-white flex items-center space-x-2">
-              <span>Recruiter & Engineering Manager Mode</span>
-              <span className="text-xs font-mono font-normal px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20">
-                3 Tailored Questions
-              </span>
-            </h3>
-            <p className="text-xs text-slate-400 mt-1">
-              Non-generic technical interview questions grounded directly in the candidate&apos;s actual code choices and architectural gaps.
-            </p>
-          </div>
-        </div>
+    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 space-y-5">
+      <div className="border-b border-zinc-100 dark:border-zinc-800 pb-4">
+        <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+          Tailored Technical Interview Guide ({questions.length} Questions)
+        </h2>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+          Grounded in the candidate&apos;s actual repository architecture and missing patterns—never generic trivia.
+        </p>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {questions.map((q, idx) => {
           const isExpanded = expandedIndices.includes(idx);
 
           return (
             <div
               key={idx}
-              className="border border-slate-800/80 rounded-xl overflow-hidden bg-slate-950/50 hover:border-slate-700 transition"
+              className="border border-zinc-200 dark:border-zinc-800 rounded-lg overflow-hidden bg-[#FAFAFA] dark:bg-zinc-950/50"
             >
               <button
+                type="button"
                 onClick={() => toggleExpand(idx)}
-                className="w-full text-left p-5 flex items-start justify-between gap-4 focus:outline-none"
+                className="w-full text-left p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-zinc-50 dark:hover:bg-zinc-900/60 transition"
               >
-                <div className="space-y-2">
-                  <div className="flex items-center space-x-2">
-                    <span className="text-xs font-bold font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-900">
                       Q{idx + 1}
                     </span>
-                    <span className="text-xs font-mono text-slate-400">
-                      Targeted: <strong className="text-slate-200">{q.targetedSkillOrGap}</strong>
+                    <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
+                      {q.targetedSkillOrGap}
                     </span>
                   </div>
-                  <h4 className="text-sm font-semibold text-white leading-snug">
+                  <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100 leading-relaxed">
                     {q.question}
-                  </h4>
+                  </h3>
                 </div>
 
-                <div className="p-1 rounded-lg text-slate-400 hover:text-white transition">
+                <span className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 pt-0.5 shrink-0">
                   {isExpanded ? (
-                    <ChevronUp className="w-5 h-5" />
+                    <ChevronUp className="w-4 h-4" />
                   ) : (
-                    <ChevronDown className="w-5 h-5" />
+                    <ChevronDown className="w-4 h-4" />
                   )}
-                </div>
+                </span>
               </button>
 
               {isExpanded && (
-                <div className="px-5 pb-5 pt-2 border-t border-slate-800/60 space-y-3 bg-slate-900/30">
-                  <div className="text-xs text-slate-300 flex items-start space-x-2 bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
-                    <Code2 className="w-4 h-4 text-purple-400 mt-0.5 shrink-0" />
+                <div className="px-4 sm:px-5 pb-4 pt-3 border-t border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-3">
+                  <div className="flex items-start space-x-2.5 text-xs">
+                    <Code2 className="w-4 h-4 text-zinc-400 mt-0.5 shrink-0" />
                     <div>
-                      <strong className="text-purple-300">Context from Candidate&apos;s Code:</strong>
-                      <p className="mt-0.5 text-slate-300">{q.contextFromCandidateCode}</p>
+                      <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                        Code Context:{' '}
+                      </span>
+                      <span className="font-mono text-zinc-600 dark:text-zinc-400">
+                        {q.contextFromCandidateCode}
+                      </span>
                     </div>
                   </div>
 
-                  <div className="text-xs text-slate-300 flex items-start space-x-2 bg-emerald-950/20 p-3 rounded-lg border border-emerald-900/30">
-                    <HelpCircle className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+                  <div className="flex items-start space-x-2.5 text-xs bg-[#F9FAFB] dark:bg-zinc-950/60 p-3 rounded-md border border-zinc-200/80 dark:border-zinc-800">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
                     <div>
-                      <strong className="text-emerald-400">What Good Looks Like:</strong>
-                      <p className="mt-0.5 text-slate-200 leading-relaxed">
+                      <span className="font-medium text-zinc-900 dark:text-zinc-100 block mb-0.5">
+                        What Good Looks Like
+                      </span>
+                      <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
                         {q.whatGoodLooksLike}
                       </p>
                     </div>
