@@ -1,7 +1,7 @@
-# Project Context: GitHub Proof-of-Work & Commit-Depth Auditor
+# Project Context: CodeVouch — GitHub Proof-of-Work & Commit-Depth Auditor
 
 ## 1. Product Vision & Target Users
-We are building an open-source, evidence-backed **GitHub Proof-of-Work Auditor** that replaces superficial resume keyword matching with verified code citations.
+We are building **CodeVouch**, an open-source, evidence-backed **GitHub Proof-of-Work Auditor** that replaces superficial resume keyword matching with verified code citations.
 
 It serves two primary user groups:
 1. **Recruiters & Engineering Managers (Hiring Mode):** Input a Job Description (JD) and one or more GitHub usernames. Receive a citation-backed Evidence Matrix (`Verified` | `Partial` | `Unverified`) with clickable commit-SHA permalinks and 3 tailored technical interview questions targeting gaps or architectural trade-offs in the candidate's actual code.

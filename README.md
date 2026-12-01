@@ -1,4 +1,4 @@
-# GitHub Proof-of-Work & Commit-Depth Auditor
+# CodeVouch — GitHub Proof-of-Work & Commit-Depth Auditor
 
 > Evidence-backed GitHub Proof-of-Work Auditor replacing resume keyword matching with verified code citations, powered by LangGraph, Google Gemini, and GitHub GraphQL/REST APIs.
 
@@ -6,7 +6,7 @@
 
 ## 🎯 Product Vision
 
-Resumes and LinkedIn profiles are filled with superficial keyword claims (*"5+ years in Go, Kubernetes, Kafka, Distributed Systems"*). The **GitHub Proof-of-Work Auditor** solves this by autonomously auditing public code contributions against Job Descriptions:
+Resumes and LinkedIn profiles are filled with superficial keyword claims (*"5+ years in Go, Kubernetes, Kafka, Distributed Systems"*). **CodeVouch** solves this by autonomously auditing public code contributions against Job Descriptions:
 
 1. **Recruiter / Engineering Manager Mode:**
    - Input a Job Description (JD) and a GitHub username.
