@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Wrench, ArrowUpRight, CheckSquare } from 'lucide-react';
-import type { GapClosingItem } from '../types';
+import { CheckSquare, FolderGit2 } from 'lucide-react';
+import { STATUS_DISPLAY, type GapClosingItem } from '../types';
 
 interface GapClosingChecklistProps {
   checklist: GapClosingItem[];
@@ -10,70 +10,73 @@ interface GapClosingChecklistProps {
 
 export function GapClosingChecklist({ checklist }: GapClosingChecklistProps) {
   return (
-    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
-      <div className="border-b border-slate-800/80 pb-5 mb-6">
-        <div className="flex items-center space-x-2.5">
-          <div className="p-2 bg-amber-500/10 border border-amber-500/20 rounded-lg text-amber-400">
-            <Wrench className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="text-lg font-bold text-white flex items-center space-x-2">
-              <span>Candidate Self-Audit Mode</span>
-              <span className="text-xs font-mono font-normal px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                Actionable Gap-Closing Roadmap
-              </span>
-            </h3>
-            <p className="text-xs text-slate-400 mt-1">
-              Step-by-step engineering tasks to turn Unverified skills into Verified proof on your GitHub profile.
-            </p>
-          </div>
-        </div>
+    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 space-y-5">
+      <div className="border-b border-zinc-100 dark:border-zinc-800 pb-4">
+        <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+          Candidate Gap-Closing Plan ({checklist.length} Actions)
+        </h2>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+          Concrete engineering tasks to turn missing or partial skills into Supported proof on GitHub.
+        </p>
       </div>
 
-      <div className="space-y-4">
-        {checklist.map((item, idx) => {
-          return (
-            <div
-              key={idx}
-              className="border border-slate-800/80 rounded-xl p-5 bg-slate-950/40 hover:border-slate-700 transition"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                <div className="flex items-center space-x-2">
-                  <span className="text-xs font-bold font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">
-                    Step {idx + 1}
-                  </span>
-                  <span className="font-bold text-white text-sm">
-                    {item.skillName}
-                  </span>
-                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-300">
-                    {item.currentStatus}
-                  </span>
+      {checklist.length === 0 ? (
+        <div className="p-6 text-center text-xs text-zinc-500 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-lg">
+          No critical gaps detected for this role.
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {checklist.map((item, idx) => {
+            const statusMeta = STATUS_DISPLAY[item.currentStatus];
+
+            return (
+              <div
+                key={idx}
+                className="border border-zinc-200 dark:border-zinc-800 rounded-lg p-4 sm:p-5 bg-[#FAFAFA] dark:bg-zinc-950/50 space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                      0{idx + 1}
+                    </span>
+                    <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                      {item.skillName}
+                    </h3>
+                    <span
+                      className={`inline-flex items-center space-x-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full border ${statusMeta.pillClass}`}
+                    >
+                      <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dotClass}`} />
+                      <span>{statusMeta.label}</span>
+                    </span>
+                  </div>
+
+                  <div className="inline-flex items-center space-x-1.5 text-xs font-mono text-zinc-600 dark:text-zinc-400">
+                    <FolderGit2 className="w-3.5 h-3.5 text-zinc-400" />
+                    <span>{item.suggestedRepoOrPattern}</span>
+                  </div>
                 </div>
 
-                <div className="text-xs font-mono text-slate-400 flex items-center space-x-1">
-                  <span>Target:</span>
-                  <strong className="text-indigo-400">{item.suggestedRepoOrPattern}</strong>
-                </div>
-              </div>
+                <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                  <strong className="font-medium text-zinc-900 dark:text-zinc-100">
+                    Recommended work:{' '}
+                  </strong>
+                  {item.recommendedAction}
+                </p>
 
-              <div className="space-y-2 text-xs">
-                <div className="bg-slate-900/60 p-3 rounded-lg border border-slate-800/80 text-slate-300">
-                  <strong className="text-amber-400 block mb-1">Recommended Implementation:</strong>
-                  <p>{item.recommendedAction}</p>
-                </div>
-
-                <div className="bg-emerald-950/20 p-3 rounded-lg border border-emerald-900/30 text-slate-300 flex items-start space-x-2">
-                  <CheckSquare className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+                <div className="flex items-start space-x-2 text-xs bg-white dark:bg-zinc-900 p-3 rounded-md border border-zinc-200/80 dark:border-zinc-800">
+                  <CheckSquare className="w-4 h-4 text-blue-600 dark:text-blue-400 mt-0.5 shrink-0" />
                   <div>
-                    <strong className="text-emerald-400">Proof Required to Reach &ldquo;VERIFIED&rdquo;:</strong>
-                    <p className="mt-0.5">{item.expectedProof}</p>
+                    <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                      Proof required to mark Supported:{' '}
+                    </span>
+                    <span className="text-zinc-600 dark:text-zinc-400">{item.expectedProof}</span>
                   </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
