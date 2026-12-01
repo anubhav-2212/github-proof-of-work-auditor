@@ -1,152 +1,208 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Copy, Check, Award, AlertCircle, Github } from 'lucide-react';
-import type { AuditReport } from '../types';
+import { Copy, Check, Share2, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import { STATUS_DISPLAY, type AuditReport } from '../types';
 
 interface ReportHeaderProps {
   report: AuditReport;
 }
 
 export function ReportHeader({ report }: ReportHeaderProps) {
-  const [copied, setCopied] = useState(false);
+  const [copiedMd, setCopiedMd] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [showSummary, setShowSummary] = useState(false);
+
+  const supportedCount = report.evidenceMatrix.filter((i) => i.status === 'VERIFIED').length;
+  const partialCount = report.evidenceMatrix.filter((i) => i.status === 'PARTIAL').length;
+  const notFoundCount = report.evidenceMatrix.filter((i) => i.status === 'UNVERIFIED').length;
 
   const handleCopyMarkdown = () => {
-    let md = `# Proof-of-Work Audit Report: @${report.candidateUsername}\n`;
-    md += `- **Role:** ${report.targetRole} (${report.experienceLevelRequired})\n`;
-    md += `- **Score:** ${report.overallMatchScore}/100 (${report.seniorityFit})\n\n`;
+    let md = `# Proof-of-Work Review: @${report.candidateUsername}\n`;
+    md += `- **Target Role:** ${report.targetRole} (${report.experienceLevelRequired})\n`;
+    md += `- **Summary:** ${supportedCount} Supported · ${partialCount} Partial evidence · ${notFoundCount} Not found\n\n`;
     md += `## Executive Summary\n${report.executiveSummary}\n\n`;
-    md += `## Verified Evidence Matrix\n| Status | Skill | Category | Confidence | Permalinks |\n| :--- | :--- | :--- | :--- | :--- |\n`;
+    md += `## Evidence Matrix\n| Status | Requirement | Category | Citations |\n| :--- | :--- | :--- | :--- |\n`;
 
     for (const item of report.evidenceMatrix) {
+      const label = STATUS_DISPLAY[item.status].label;
       const links = item.permalinks.map((p) => `[Inspect](${p})`).join(', ') || 'None';
-      md += `| ${item.status} | **${item.skillName}** | ${item.category} | ${item.confidenceScore}% | ${links} |\n`;
+      md += `| ${label} | **${item.skillName}** | ${item.category} | ${links} |\n`;
     }
 
     navigator.clipboard.writeText(md);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setCopiedMd(true);
+    setTimeout(() => setCopiedMd(false), 2000);
   };
 
-  const getScoreColor = (score: number) => {
-    if (score >= 75) return 'text-emerald-400 border-emerald-500/30 bg-emerald-950/20';
-    if (score >= 50) return 'text-amber-400 border-amber-500/30 bg-amber-950/20';
-    return 'text-rose-400 border-rose-500/30 bg-rose-950/20';
+  const handleShareLink = () => {
+    const shareUrl = `${window.location.origin}/report/${encodeURIComponent(report.candidateUsername)}`;
+    navigator.clipboard.writeText(shareUrl);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
   };
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-2xl backdrop-blur-md">
-      {/* Top Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-800">
-        <div className="space-y-2">
-          <div className="flex items-center space-x-3">
-            <h1 className="text-2xl md:text-3xl font-extrabold text-white">
-              Proof-of-Work Report Card
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-              Verified
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 text-sm text-slate-400">
+    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 sm:p-6">
+      {/* Slim Top Context Strip */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <a
               href={`https://github.com/${report.candidateUsername}`}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center space-x-1.5 text-indigo-400 hover:text-indigo-300 font-semibold"
+              className="inline-flex items-center space-x-1 font-mono text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline"
             >
-              <Github className="w-4 h-4" />
               <span>@{report.candidateUsername}</span>
+              <ExternalLink className="w-3.5 h-3.5" />
             </a>
-            <span>•</span>
-            <span className="text-slate-200 font-medium">{report.targetRole}</span>
-            <span>•</span>
-            <span className="text-xs font-mono text-slate-400">
-              Seniority: <strong className="text-slate-300">{report.experienceLevelRequired}</strong>
+            <span className="text-zinc-300 dark:text-zinc-700">/</span>
+            <h1 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+              {report.targetRole}
+            </h1>
+            <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700 px-2 py-0.5 rounded">
+              {report.experienceLevelRequired}
+            </span>
+          </div>
+
+          {/* Plain-English Tally Strip */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-600 dark:text-zinc-400">
+            <span className="inline-flex items-center space-x-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+              <span>
+                <strong className="text-zinc-900 dark:text-zinc-100 font-medium">{supportedCount}</strong> Supported
+              </span>
+            </span>
+            <span className="inline-flex items-center space-x-1.5">
+              <span className="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400" />
+              <span>
+                <strong className="text-zinc-900 dark:text-zinc-100 font-medium">{partialCount}</strong> Partial evidence
+              </span>
+            </span>
+            <span className="inline-flex items-center space-x-1.5">
+              <span className="w-2 h-2 rounded-full bg-zinc-400 dark:bg-zinc-500" />
+              <span>
+                <strong className="text-zinc-900 dark:text-zinc-100 font-medium">{notFoundCount}</strong> Not found
+              </span>
+            </span>
+            <span className="text-zinc-300 dark:text-zinc-700 hidden sm:inline">•</span>
+            <span>
+              Tests:{' '}
+              <strong
+                className={
+                  report.qualitySignals.testSuitePresence
+                    ? 'text-emerald-700 dark:text-emerald-400 font-medium'
+                    : 'text-zinc-700 dark:text-zinc-300 font-medium'
+                }
+              >
+                {report.qualitySignals.testSuitePresence ? 'Detected' : 'None found'}
+              </strong>
             </span>
           </div>
         </div>
 
-        {/* Action Button & Overall Score Badge */}
-        <div className="flex items-center space-x-4">
+        {/* Actions */}
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            onClick={handleCopyMarkdown}
-            className="flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition shadow-sm"
+            type="button"
+            onClick={() => setShowSummary((prev) => !prev)}
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 transition"
           >
-            {copied ? (
+            <span>{showSummary ? 'Hide Summary' : 'Summary & Signals'}</span>
+            {showSummary ? (
+              <ChevronUp className="w-3.5 h-3.5" />
+            ) : (
+              <ChevronDown className="w-3.5 h-3.5" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleShareLink}
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 transition"
+          >
+            {copiedLink ? (
               <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-400">Copied as Markdown</span>
+                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="text-emerald-700 dark:text-emerald-400">Link Copied</span>
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5 text-slate-400" />
-                <span>Copy for Notion / Greenhouse</span>
+                <Share2 className="w-3.5 h-3.5 text-zinc-500" />
+                <span>Share Link</span>
               </>
             )}
           </button>
 
-          <div className={`px-4 py-2.5 rounded-2xl border flex flex-col items-center justify-center ${getScoreColor(report.overallMatchScore)}`}>
-            <span className="text-2xl font-black font-mono leading-none">
-              {report.overallMatchScore}
-              <span className="text-xs font-normal text-slate-400">/100</span>
-            </span>
-            <span className="text-[10px] font-mono uppercase tracking-wider mt-1 font-bold">
-              {report.seniorityFit.replace('_', ' ')}
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={handleCopyMarkdown}
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 transition"
+          >
+            {copiedMd ? (
+              <>
+                <Check className="w-3.5 h-3.5" />
+                <span>Copied Markdown</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copy as Markdown</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
 
-      {/* Executive Summary */}
-      <div className="py-6 border-b border-slate-800">
-        <h3 className="text-xs font-mono uppercase text-slate-400 tracking-wider mb-2 font-bold">
-          Executive Summary
-        </h3>
-        <p className="text-sm text-slate-300 leading-relaxed">
-          {report.executiveSummary}
-        </p>
-      </div>
-
-      {/* Engineering Quality Signals Grid */}
-      <div className="pt-6">
-        <h3 className="text-xs font-mono uppercase text-slate-400 tracking-wider mb-3 font-bold">
-          Engineering Quality Signals
-        </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3.5 space-y-1">
-            <span className="text-xs text-slate-400 font-medium">Test Suite Presence</span>
-            <p className="text-xs font-semibold text-white flex items-center space-x-1.5">
-              {report.qualitySignals.testSuitePresence ? (
-                <span className="text-emerald-400">✅ Automated Tests Present</span>
-              ) : (
-                <span className="text-rose-400">❌ None Found</span>
-              )}
+      {/* Expandable Executive Summary & Quality Signals */}
+      {showSummary && (
+        <div className="mt-5 pt-5 border-t border-zinc-200 dark:border-zinc-800 space-y-5">
+          <div>
+            <h2 className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+              Executive Summary
+            </h2>
+            <p className="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed max-w-4xl">
+              {report.executiveSummary}
             </p>
           </div>
 
-          <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3.5 space-y-1">
-            <span className="text-xs text-slate-400 font-medium">Commit Discipline</span>
-            <p className="text-xs font-medium text-slate-200 line-clamp-2">
-              {report.qualitySignals.commitDiscipline}
-            </p>
-          </div>
-
-          <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3.5 space-y-1">
-            <span className="text-xs text-slate-400 font-medium">Architecture Maturity</span>
-            <p className="text-xs font-medium text-slate-200 line-clamp-2">
-              {report.qualitySignals.architectureMaturity}
-            </p>
-          </div>
-
-          <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3.5 space-y-1">
-            <span className="text-xs text-slate-400 font-medium">Production Readiness</span>
-            <p className="text-xs font-medium text-slate-200 line-clamp-2">
-              {report.qualitySignals.productionReadiness}
-            </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-zinc-200 dark:border-zinc-800 rounded-lg divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 dark:divide-zinc-800 bg-[#FAFAFA] dark:bg-zinc-950">
+            <div className="p-3.5 space-y-1">
+              <span className="text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400">
+                Test Suite
+              </span>
+              <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                {report.qualitySignals.testSuitePresence ? 'Automated tests found' : 'No automated tests found'}
+              </p>
+            </div>
+            <div className="p-3.5 space-y-1">
+              <span className="text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400">
+                Commit Discipline
+              </span>
+              <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                {report.qualitySignals.commitDiscipline}
+              </p>
+            </div>
+            <div className="p-3.5 space-y-1">
+              <span className="text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400">
+                Architecture
+              </span>
+              <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                {report.qualitySignals.architectureMaturity}
+              </p>
+            </div>
+            <div className="p-3.5 space-y-1">
+              <span className="text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400">
+                Production Readiness
+              </span>
+              <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                {report.qualitySignals.productionReadiness}
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
