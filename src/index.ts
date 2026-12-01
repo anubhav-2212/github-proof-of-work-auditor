@@ -15,7 +15,7 @@ app.use(express.json({ limit: '10mb' }));
 app.get('/health', (_req, res) => {
   res.json({
     status: 'ok',
-    service: 'github-proof-of-work-auditor',
+    service: 'codevouch-api',
     model: config.geminiModel,
     uptimeSeconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
@@ -28,7 +28,7 @@ app.use('/api', auditRouter);
 // Start server
 if (process.env.NODE_ENV !== 'test') {
   app.listen(port, () => {
-    console.log(`\n🚀 GitHub Proof-of-Work Auditor API running on http://localhost:${port}`);
+    console.log(`\n🚀 CodeVouch API running on http://localhost:${port}`);
     console.log(`📡 SSE Stream Endpoint: POST http://localhost:${port}/api/audit`);
     console.log(`🩺 Health Check:        GET  http://localhost:${port}/health\n`);
   });

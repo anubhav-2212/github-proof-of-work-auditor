@@ -72,7 +72,7 @@ async function main() {
 
   if (!command || command === 'help' || command === '--help' || command === '-h') {
     console.log(`
-GitHub Proof-of-Work Auditor - CLI
+CodeVouch (GitHub Proof-of-Work Auditor) - CLI
 
 Usage:
   npx tsx src/cli.ts audit --jd <file> --user <github-username> [options]
@@ -110,7 +110,7 @@ Examples:
       }
 
       const rawJd = await readInput(filePath);
-      console.log(`\n🚀 Initializing GitHub Proof-of-Work LangGraph Pipeline...`);
+      console.log(`\n🚀 Initializing CodeVouch LangGraph Pipeline...`);
       console.log(`👤 Target Candidate: @${username}`);
       console.log(`📄 Job Description:  ${filePath}\n`);
 
