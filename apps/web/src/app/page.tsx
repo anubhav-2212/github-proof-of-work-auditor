@@ -1,13 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ShieldCheck, Play, Sparkles, RefreshCw, AlertCircle, FileText, User } from 'lucide-react';
-import { LiveProgressFeed } from '../components/LiveProgressFeed';
-import { ReportHeader } from '../components/ReportHeader';
-import { EvidenceMatrix } from '../components/EvidenceMatrix';
-import { InterviewQuestions } from '../components/InterviewQuestions';
-import { GapClosingChecklist } from '../components/GapClosingChecklist';
-import type { AuditReport, ProgressEventPayload } from '../types';
+import { Play, Loader2, AlertCircle, User, FileText } from 'lucide-react';
+import { LiveProgressFeed } from '@/components/LiveProgressFeed';
+import { ReportWorkspace } from '@/components/ReportWorkspace';
+import type { AuditReport, ProgressEventPayload } from '@/types';
 
 const SAMPLE_OUTBOX_JD = `Job Title: Founder's Office Intern (AI & Automations)
 Company: Outbox Labs
@@ -43,6 +40,7 @@ Requirements:
 export default function HomePage() {
   const [username, setUsername] = useState('anubhav-2212');
   const [jdText, setJdText] = useState(SAMPLE_OUTBOX_JD);
+  const [focusMode, setFocusMode] = useState<'review' | 'gaps'>('review');
   const [isAuditing, setIsAuditing] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [events, setEvents] = useState<ProgressEventPayload[]>([]);
@@ -87,7 +85,6 @@ export default function HomePage() {
         for (const line of lines) {
           if (!line.trim()) continue;
 
-          // Parse event and data
           const eventMatch = line.match(/^event:\s*(.+)$/m);
           const dataMatch = line.match(/^data:\s*(.+)$/m);
 
@@ -95,20 +92,28 @@ export default function HomePage() {
           const dataJson = dataMatch ? dataMatch[1]?.trim() : '';
 
           if (dataJson) {
+            let parsed: Record<string, unknown>;
             try {
-              const parsed = JSON.parse(dataJson);
+              parsed = JSON.parse(dataJson) as Record<string, unknown>;
+            } catch {
+              continue;
+            }
 
-              if (eventName === 'progress') {
-                setCurrentStep(parsed.step);
-                setEvents((prev) => [...prev, parsed]);
-              } else if (eventName === 'complete') {
-                setReport(parsed.report);
-                setIsAuditing(false);
-              } else if (eventName === 'error') {
-                throw new Error(parsed.error || 'Audit encountered an error');
-              }
-            } catch (err: unknown) {
-              console.error('Failed to parse SSE event data:', err);
+            if (eventName === 'progress') {
+              setCurrentStep(Number(parsed.step) || 1);
+              setEvents((prev) => [
+                ...prev,
+                parsed as unknown as ProgressEventPayload,
+              ]);
+            } else if (eventName === 'complete') {
+              setReport(parsed.report as AuditReport);
+              setIsAuditing(false);
+            } else if (eventName === 'error') {
+              throw new Error(
+                typeof parsed.error === 'string'
+                  ? parsed.error
+                  : 'Audit encountered an error'
+              );
             }
           }
         }
@@ -121,151 +126,180 @@ export default function HomePage() {
   };
 
   return (
-    <div className="space-y-10">
-      {/* Hero Header */}
-      <div className="text-center max-w-3xl mx-auto space-y-3">
-        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-mono">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Anti-Hallucination Proof-of-Work Auditor</span>
-        </div>
-        <h1 className="text-4xl sm:text-5xl font-black text-white tracking-tight">
-          Verify Real Code Citations, Not Resume Buzzwords.
+    <div className="space-y-8">
+      {/* Compact Editorial Header */}
+      <div className="max-w-3xl space-y-1.5">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+          Verify real code citations, not resume keywords.
         </h1>
-        <p className="text-sm sm:text-base text-slate-400">
-          Audits candidate GitHub repositories against Job Descriptions using a 5-node LangGraph pipeline.
-          Generates verified commit-SHA permalinks, 3 targeted interview questions, and a Gap-Closing Checklist.
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          Compare a Job Description against public GitHub repositories with verified commit-SHA permalinks.
         </p>
       </div>
 
-      {/* Input Form Section */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-xl backdrop-blur-sm max-w-4xl mx-auto">
-        <form onSubmit={startAudit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Username Input */}
-            <div className="space-y-2">
-              <label className="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold flex items-center space-x-1.5">
-                <User className="w-3.5 h-3.5 text-indigo-400" />
-                <span>GitHub Username</span>
-              </label>
-              <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-mono text-sm">
-                  @
-                </span>
-                <input
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="e.g. anubhav-2212"
-                  className="w-full bg-slate-950/90 border border-slate-800 rounded-xl pl-8 pr-4 py-2.5 text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition"
-                  required
-                />
-              </div>
-              <p className="text-[11px] text-slate-500">
-                Single GraphQL query triages up to 20 candidate-owned repos.
+      {/* Audit Setup Form */}
+      <form
+        onSubmit={startAudit}
+        className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 sm:p-6 space-y-5"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+          {/* Username Input */}
+          <div className="md:col-span-4 space-y-1.5">
+            <label
+              htmlFor="github-username"
+              className="text-xs font-medium text-zinc-700 dark:text-zinc-300 flex items-center space-x-1.5"
+            >
+              <User className="w-3.5 h-3.5 text-zinc-400" />
+              <span>GitHub Username</span>
+            </label>
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 font-mono text-sm">
+                @
+              </span>
+              <input
+                id="github-username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="e.g. anubhav-2212"
+                className="w-full bg-[#FAFAFA] dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg pl-7 pr-3 py-2 text-sm font-mono text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-blue-600 dark:focus:border-blue-500 transition"
+                required
+              />
+            </div>
+            <p className="text-[11px] text-zinc-500">
+              Triages up to 20 public non-fork repos via GraphQL.
+            </p>
+          </div>
+
+          {/* JD Presets */}
+          <div className="md:col-span-8 space-y-1.5">
+            <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300 flex items-center space-x-1.5">
+              <FileText className="w-3.5 h-3.5 text-zinc-400" />
+              <span>Load Sample Job Description</span>
+            </span>
+            <div className="flex flex-wrap gap-2 pt-0.5">
+              <button
+                type="button"
+                onClick={() => setJdText(SAMPLE_OUTBOX_JD)}
+                className="px-3 py-2 rounded-lg text-xs font-medium bg-[#FAFAFA] dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 transition"
+              >
+                Outbox Labs: Founder&apos;s Office (AI &amp; Automations)
+              </button>
+              <button
+                type="button"
+                onClick={() => setJdText(SAMPLE_DISTRIBUTED_JD)}
+                className="px-3 py-2 rounded-lg text-xs font-medium bg-[#FAFAFA] dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 transition"
+              >
+                Nexus Labs: Distributed Systems (Go / Rust / K8s)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* JD Textarea */}
+        <div className="space-y-1.5">
+          <label
+            htmlFor="jd-textarea"
+            className="text-xs font-medium text-zinc-700 dark:text-zinc-300 block"
+          >
+            Target Job Description
+          </label>
+          <textarea
+            id="jd-textarea"
+            rows={7}
+            value={jdText}
+            onChange={(e) => setJdText(e.target.value)}
+            placeholder="Paste a Job Description here…"
+            className="w-full bg-[#FAFAFA] dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg p-3.5 text-xs font-mono text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 focus:outline-none focus:border-blue-600 dark:focus:border-blue-500 transition leading-relaxed resize-y"
+            required
+          />
+        </div>
+
+        {/* Error Alert */}
+        {error && (
+          <div className="p-3.5 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 flex items-start space-x-2.5 text-xs text-rose-800 dark:text-rose-300">
+            <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 mt-0.5 shrink-0" />
+            <div>
+              <span className="font-semibold">Audit failed: </span>
+              <span>{error}</span>
+              <p className="mt-1 text-[11px] text-rose-600 dark:text-rose-400">
+                Make sure the backend API is running on{' '}
+                <code className="font-mono bg-rose-100 dark:bg-rose-950 px-1 py-0.5 rounded">
+                  http://localhost:4000
+                </code>
+                .
               </p>
             </div>
+          </div>
+        )}
 
-            {/* Quick Load Presets */}
-            <div className="md:col-span-2 space-y-2">
-              <span className="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold flex items-center space-x-1.5">
-                <FileText className="w-3.5 h-3.5 text-indigo-400" />
-                <span>Sample Job Description Presets</span>
-              </span>
-              <div className="flex flex-wrap gap-2 pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => setJdText(SAMPLE_OUTBOX_JD)}
-                  className="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-slate-700 text-indigo-300 border border-indigo-500/20 transition"
-                >
-                  Outbox Labs: Founder&apos;s Office (AI & Automations)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setJdText(SAMPLE_DISTRIBUTED_JD)}
-                  className="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition"
-                >
-                  Nexus Labs: Distributed Systems (Go/Rust/K8s)
-                </button>
-              </div>
-            </div>
+        {/* Footer Action Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <div className="inline-flex items-center p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 self-start">
+            <button
+              type="button"
+              onClick={() => setFocusMode('review')}
+              className={`px-3 py-1 rounded-md text-xs font-medium transition ${
+                focusMode === 'review'
+                  ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-sm'
+                  : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
+              }`}
+            >
+              Recruiter Review
+            </button>
+            <button
+              type="button"
+              onClick={() => setFocusMode('gaps')}
+              className={`px-3 py-1 rounded-md text-xs font-medium transition ${
+                focusMode === 'gaps'
+                  ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-sm'
+                  : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
+              }`}
+            >
+              Candidate Self-Audit
+            </button>
           </div>
 
-          {/* Job Description Textarea */}
-          <div className="space-y-2">
-            <label className="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold">
-              Target Job Description (JD)
-            </label>
-            <textarea
-              rows={8}
-              value={jdText}
-              onChange={(e) => setJdText(e.target.value)}
-              placeholder="Paste any full job description here..."
-              className="w-full bg-slate-950/90 border border-slate-800 rounded-xl p-4 text-xs font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition leading-relaxed resize-y"
-              required
-            />
-          </div>
-
-          {/* Error Message */}
-          {error && (
-            <div className="p-4 rounded-xl bg-rose-950/30 border border-rose-900/50 flex items-start space-x-3 text-xs text-rose-300">
-              <AlertCircle className="w-4 h-4 text-rose-400 mt-0.5 shrink-0" />
-              <div>
-                <strong className="block font-semibold">Audit Error:</strong>
-                <p>{error}</p>
-                <p className="mt-1 text-[11px] text-rose-400">
-                  Ensure the backend API server is running on <code className="bg-rose-950/80 px-1 py-0.5 rounded">http://localhost:4000</code>.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Submit Button */}
           <button
             type="submit"
             disabled={isAuditing}
-            className={`w-full py-3.5 px-6 rounded-xl font-semibold text-sm transition flex items-center justify-center space-x-2 shadow-lg shadow-indigo-500/20 ${
+            className={`inline-flex items-center justify-center space-x-2 px-5 py-2.5 rounded-lg text-xs font-medium text-white transition ${
               isAuditing
-                ? 'bg-indigo-600/50 text-slate-300 cursor-not-allowed'
-                : 'bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white'
+                ? 'bg-blue-400 dark:bg-blue-800 cursor-not-allowed'
+                : 'bg-blue-600 hover:bg-blue-700'
             }`}
           >
             {isAuditing ? (
               <>
-                <RefreshCw className="w-4 h-4 animate-spin" />
-                <span>Auditing @{username} via LangGraph Pipeline...</span>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>Auditing @{username}…</span>
               </>
             ) : (
               <>
-                <Play className="w-4 h-4 fill-white" />
+                <Play className="w-3.5 h-3.5 fill-white" />
                 <span>Run Proof-of-Work Audit</span>
               </>
             )}
           </button>
-        </form>
-      </div>
-
-      {/* Real-Time Stepper Progress Stream */}
-      {(isAuditing || events.length > 0) && (
-        <div className="max-w-4xl mx-auto">
-          <LiveProgressFeed
-            currentStep={currentStep}
-            events={events}
-            isComplete={!isAuditing && report !== null}
-            candidateUsername={username}
-          />
         </div>
+      </form>
+
+      {/* Live SSE Pipeline Tracker */}
+      {(isAuditing || events.length > 0) && (
+        <LiveProgressFeed
+          currentStep={currentStep}
+          events={events}
+          isComplete={!isAuditing && report !== null}
+          candidateUsername={username}
+        />
       )}
 
-      {/* Complete Audit Report Results */}
+      {/* Split-Screen Match Review & Dual-Mode Tabs */}
       {report && (
-        <div className="space-y-8 max-w-5xl mx-auto pt-4">
-          <ReportHeader report={report} />
-          <EvidenceMatrix items={report.evidenceMatrix} />
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <InterviewQuestions questions={report.interviewQuestions} />
-            <GapClosingChecklist checklist={report.gapClosingChecklist} />
-          </div>
-        </div>
+        <ReportWorkspace
+          report={report}
+          initialTab={focusMode === 'gaps' ? 'gaps' : 'review'}
+        />
       )}
     </div>
   );
