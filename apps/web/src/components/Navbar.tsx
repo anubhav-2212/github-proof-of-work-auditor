@@ -9,7 +9,7 @@ export function Navbar() {
 
   useEffect(() => {
     // Light mode is the default; only switch to dark if explicitly saved
-    const saved = window.localStorage.getItem('pow-theme');
+    const saved = window.localStorage.getItem('codevouch-theme');
     if (saved === 'dark') {
       document.documentElement.classList.add('dark');
       setIsDark(true);
@@ -24,10 +24,10 @@ export function Navbar() {
     setIsDark(nextDark);
     if (nextDark) {
       document.documentElement.classList.add('dark');
-      window.localStorage.setItem('pow-theme', 'dark');
+      window.localStorage.setItem('codevouch-theme', 'dark');
     } else {
       document.documentElement.classList.remove('dark');
-      window.localStorage.setItem('pow-theme', 'light');
+      window.localStorage.setItem('codevouch-theme', 'light');
     }
   };
 
@@ -39,7 +39,7 @@ export function Navbar() {
             <FileCheck2 className="w-4 h-4" />
           </div>
           <span className="font-semibold text-sm tracking-tight text-zinc-900 dark:text-zinc-100">
-            PoW Auditor
+            CodeVouch
           </span>
           <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 px-1.5 py-0.5 rounded">
             v1.0

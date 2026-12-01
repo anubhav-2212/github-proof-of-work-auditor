@@ -3,7 +3,7 @@ import './globals.css';
 import { Navbar } from '@/components/Navbar';
 
 export const metadata: Metadata = {
-  title: 'GitHub Proof-of-Work Auditor',
+  title: 'CodeVouch — GitHub Proof-of-Work Auditor',
   description:
     'Evidence-backed code citations replacing resume keyword matching, powered by LangGraph and Gemini.',
 };
@@ -23,7 +23,7 @@ export default function RootLayout({
         </main>
 
         <footer className="border-t border-zinc-200 dark:border-zinc-800/80 py-5 text-center text-xs text-zinc-500 dark:text-zinc-500 bg-white dark:bg-zinc-950">
-          GitHub Proof-of-Work Auditor — Verified commit-SHA citations via LangGraph, Gemini &amp; GitHub GraphQL
+          CodeVouch — Verified commit-SHA citations via LangGraph, Gemini &amp; GitHub GraphQL
         </footer>
       </body>
     </html>
