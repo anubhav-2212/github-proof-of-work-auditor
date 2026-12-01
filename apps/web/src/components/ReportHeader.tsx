@@ -18,7 +18,7 @@ export function ReportHeader({ report }: ReportHeaderProps) {
   const notFoundCount = report.evidenceMatrix.filter((i) => i.status === 'UNVERIFIED').length;
 
   const handleCopyMarkdown = () => {
-    let md = `# Proof-of-Work Review: @${report.candidateUsername}\n`;
+    let md = `# CodeVouch Proof-of-Work Review: @${report.candidateUsername}\n`;
     md += `- **Target Role:** ${report.targetRole} (${report.experienceLevelRequired})\n`;
     md += `- **Summary:** ${supportedCount} Supported · ${partialCount} Partial evidence · ${notFoundCount} Not found\n\n`;
     md += `## Executive Summary\n${report.executiveSummary}\n\n`;

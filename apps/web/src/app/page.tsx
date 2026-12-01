@@ -296,7 +296,7 @@ export default function HomePage() {
             ) : (
               <>
                 <Play className="w-3.5 h-3.5 fill-white" />
-                <span>Run Proof-of-Work Audit</span>
+                <span>Run CodeVouch Audit</span>
               </>
             )}
           </button>
