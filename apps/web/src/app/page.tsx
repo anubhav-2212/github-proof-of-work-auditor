@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Play, Loader2, AlertCircle, User, FileText } from 'lucide-react';
+import { Play, Loader2, AlertCircle, User, FileText, Square } from 'lucide-react';
 import type { AuditReport, ProgressEventPayload } from '@/types';
 
 // Lazy-load SSE progress feed and split-screen report workspace only when an audit runs
@@ -64,16 +64,36 @@ export default function HomePage() {
   const [currentStep, setCurrentStep] = useState(0);
   const [events, setEvents] = useState<ProgressEventPayload[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [cancelledNotice, setCancelledNotice] = useState(false);
   const [report, setReport] = useState<AuditReport | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
+
+  const cancelAudit = () => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    setIsAuditing(false);
+    setCancelledNotice(true);
+  };
 
   const startAudit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim() || !jdText.trim()) return;
 
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setIsAuditing(true);
     setCurrentStep(1);
     setEvents([]);
     setError(null);
+    setCancelledNotice(false);
     setReport(null);
 
     try {
@@ -81,6 +101,7 @@ export default function HomePage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ jdText, username }),
+        signal: controller.signal,
       });
 
       if (!response.ok) {
@@ -138,9 +159,17 @@ export default function HomePage() {
         }
       }
     } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setIsAuditing(false);
+        return;
+      }
       const msg = err instanceof Error ? err.message : String(err);
       setError(msg);
       setIsAuditing(false);
+    } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
     }
   };
 
@@ -276,28 +305,47 @@ export default function HomePage() {
             </button>
           </div>
 
-          <button
-            type="submit"
-            disabled={isAuditing}
-            className={`inline-flex items-center justify-center space-x-2 px-5 py-2.5 rounded-lg text-xs font-medium text-white transition ${
-              isAuditing
-                ? 'bg-blue-400 dark:bg-blue-800 cursor-not-allowed'
-                : 'bg-blue-600 hover:bg-blue-700'
-            }`}
-          >
-            {isAuditing ? (
-              <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Auditing @{username}…</span>
-              </>
-            ) : (
-              <>
-                <Play className="w-3.5 h-3.5 fill-white" />
-                <span>Run CodeVouch Audit</span>
-              </>
+          <div className="flex items-center space-x-2">
+            {isAuditing && (
+              <button
+                type="button"
+                onClick={cancelAudit}
+                className="inline-flex items-center justify-center space-x-1.5 px-3.5 py-2.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 transition"
+              >
+                <Square className="w-3 h-3 fill-current" />
+                <span>Stop</span>
+              </button>
             )}
-          </button>
+
+            <button
+              type="submit"
+              disabled={isAuditing}
+              className={`inline-flex items-center justify-center space-x-2 px-5 py-2.5 rounded-lg text-xs font-medium text-white transition ${
+                isAuditing
+                  ? 'bg-blue-400 dark:bg-blue-800 cursor-not-allowed'
+                  : 'bg-blue-600 hover:bg-blue-700'
+              }`}
+            >
+              {isAuditing ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>Auditing @{username}…</span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-3.5 h-3.5 fill-white" />
+                  <span>Run CodeVouch Audit</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
+
+        {cancelledNotice && !isAuditing && (
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            Audit stopped. You can edit the inputs above and run again anytime.
+          </p>
+        )}
       </form>
 
       {/* Live SSE Pipeline Tracker */}
