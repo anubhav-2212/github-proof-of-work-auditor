@@ -56,6 +56,10 @@ Requirements:
 - Hands-on experience with high-performance gRPC and RESTful APIs with Protobuf.
 - Strong proficiency in writing automated unit tests and integration benchmarks.`;
 
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
+).replace(/\/+$/, '');
+
 export default function HomePage() {
   const [username, setUsername] = useState('anubhav-2212');
   const [jdText, setJdText] = useState(SAMPLE_OUTBOX_JD);
@@ -77,7 +81,7 @@ export default function HomePage() {
     setReport(null);
 
     try {
-      const response = await fetch('http://localhost:4000/api/audit', {
+      const response = await fetch(`${API_BASE_URL}/api/audit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ jdText, username }),
@@ -242,11 +246,11 @@ export default function HomePage() {
               <span className="font-semibold">Audit failed: </span>
               <span>{error}</span>
               <p className="mt-1 text-[11px] text-rose-600 dark:text-rose-400">
-                Make sure the backend API is running on{' '}
+                Make sure the CodeVouch API is reachable at{' '}
                 <code className="font-mono bg-rose-100 dark:bg-rose-950 px-1 py-0.5 rounded">
-                  http://localhost:4000
+                  {API_BASE_URL}
                 </code>
-                .
+                {' '}(set <code className="font-mono">NEXT_PUBLIC_API_URL</code> on Vercel to your Render backend URL).
               </p>
             </div>
           </div>
