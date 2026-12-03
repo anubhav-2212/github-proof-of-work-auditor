@@ -45,6 +45,7 @@ export const auditorGraph = buildAuditorGraph();
 
 export interface RunAuditOptions {
   onProgress?: (step: number, nodeName: string, description: string) => void;
+  signal?: AbortSignal;
 }
 
 /**
@@ -55,6 +56,10 @@ export async function runFullAudit(
   candidateUsername: string,
   options?: RunAuditOptions
 ): Promise<AuditReport> {
+  if (options?.signal?.aborted) {
+    throw new DOMException('Audit cancelled', 'AbortError');
+  }
+
   const initialInput: Partial<AuditorStateType> = {
     jdRaw,
     candidateUsername,
@@ -74,9 +79,14 @@ export async function runFullAudit(
   // Stream node-by-node updates
   const stream = await auditorGraph.stream(initialInput, {
     streamMode: 'updates',
+    ...(options?.signal ? { signal: options.signal } : {}),
   });
 
   for await (const chunk of stream) {
+    if (options?.signal?.aborted) {
+      throw new DOMException('Audit cancelled', 'AbortError');
+    }
+
     for (const [nodeName, nodeOutput] of Object.entries(chunk)) {
       finalState = { ...finalState, ...nodeOutput };
 

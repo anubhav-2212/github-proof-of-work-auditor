@@ -29,12 +29,31 @@ export async function POST(req: Request) {
 
   const { jdText, username } = parsedBody.data;
   const encoder = new TextEncoder();
+  const abortController = new AbortController();
+
+  const onClientAbort = () => abortController.abort();
+  req.signal.addEventListener('abort', onClientAbort, { once: true });
 
   const stream = new ReadableStream({
     async start(controller) {
+      let isClosed = false;
+
       const sendEvent = (event: string, data: unknown) => {
+        if (isClosed || abortController.signal.aborted) return;
         const payload = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
         controller.enqueue(encoder.encode(payload));
+      };
+
+      const closeStream = () => {
+        if (!isClosed) {
+          isClosed = true;
+          req.signal.removeEventListener('abort', onClientAbort);
+          try {
+            controller.close();
+          } catch {
+            // Stream already closed
+          }
+        }
       };
 
       try {
@@ -45,6 +64,7 @@ export async function POST(req: Request) {
         });
 
         const report = await runFullAudit(jdText, username, {
+          signal: abortController.signal,
           onProgress: (step, nodeName, description) => {
             sendEvent('progress', {
               step,
@@ -60,14 +80,21 @@ export async function POST(req: Request) {
           report,
         });
       } catch (error: unknown) {
+        if (abortController.signal.aborted) {
+          return;
+        }
         const message = error instanceof Error ? error.message : String(error);
         sendEvent('error', {
           success: false,
           error: message,
         });
       } finally {
-        controller.close();
+        closeStream();
       }
+    },
+    cancel() {
+      abortController.abort();
+      req.signal.removeEventListener('abort', onClientAbort);
     },
   });
 
