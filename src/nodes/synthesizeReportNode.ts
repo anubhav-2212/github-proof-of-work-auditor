@@ -142,20 +142,59 @@ Please synthesize the final Proof-of-Work Audit Report adhering to all structure
 
   const report = response as AuditReport;
 
-  // 4. Ensure verified permalinks from ground truth are strictly preserved
+  // 4. Preserve ground-truth permalinks, status, and Must-Have/Nice-to-Have flags
   const enrichedEvidenceMatrix: VerifiedSkillMatrixItem[] = report.evidenceMatrix.map((item) => {
     const groundTruth = skillEvidenceMap.get(item.skillName);
     return {
       ...item,
+      isMustHave: groundTruth?.isMustHave ?? item.isMustHave,
+      status: groundTruth?.status ?? item.status,
+      category: groundTruth?.category ?? item.category,
+      confidenceScore: groundTruth?.confidence ?? item.confidenceScore,
       permalinks: groundTruth?.permalinks || item.permalinks || [],
     };
   });
+
+  // 5. Deterministically compute 0-100 Job Match Score from verified evidence
+  const mustHaves = enrichedEvidenceMatrix.filter((i) => i.isMustHave);
+  const niceToHaves = enrichedEvidenceMatrix.filter((i) => !i.isMustHave);
+
+  const statusPoints = (status: 'VERIFIED' | 'PARTIAL' | 'UNVERIFIED') =>
+    status === 'VERIFIED' ? 1 : status === 'PARTIAL' ? 0.5 : 0;
+
+  const mustHaveWeight = niceToHaves.length > 0 ? 70 : 90;
+  const niceToHaveWeight = niceToHaves.length > 0 ? 20 : 0;
+
+  const mustHaveScore =
+    mustHaves.length > 0
+      ? (mustHaves.reduce((sum, s) => sum + statusPoints(s.status), 0) / mustHaves.length) *
+        mustHaveWeight
+      : 0;
+
+  const niceToHaveScore =
+    niceToHaves.length > 0
+      ? (niceToHaves.reduce((sum, s) => sum + statusPoints(s.status), 0) / niceToHaves.length) *
+        niceToHaveWeight
+      : 0;
+
+  const hasTests = verifiedRepoAudits.some((a) => a.testPresence);
+  const totalPermalinks = enrichedEvidenceMatrix.reduce(
+    (sum, item) => sum + (item.permalinks?.length || 0),
+    0
+  );
+  const qualityBonus = (hasTests ? 6 : 0) + (totalPermalinks >= 2 ? 4 : totalPermalinks === 1 ? 2 : 0);
+
+  const deterministicMatchScore = Math.max(
+    0,
+    Math.min(100, Math.round(mustHaveScore + niceToHaveScore + qualityBonus))
+  );
 
   return {
     ...report,
     candidateUsername,
     targetRole: jdParsed.roleTitle,
     experienceLevelRequired: jdParsed.experienceLevel,
+    overallMatchScore: deterministicMatchScore,
     evidenceMatrix: enrichedEvidenceMatrix,
   };
 }
