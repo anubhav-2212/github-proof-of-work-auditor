@@ -11,6 +11,18 @@ const port = process.env.PORT || 4000;
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 
+// Root info endpoint (helpful for Render root URL checks)
+app.get('/', (_req, res) => {
+  res.json({
+    service: 'codevouch-api',
+    status: 'ok',
+    endpoints: {
+      health: 'GET /health',
+      auditStream: 'POST /api/audit',
+    },
+  });
+});
+
 // Healthcheck
 app.get('/health', (_req, res) => {
   res.json({
