@@ -20,20 +20,29 @@ export function ReportHeader({ report }: ReportHeaderProps) {
   const handleCopyMarkdown = () => {
     let md = `# CodeVouch Proof-of-Work Review: @${report.candidateUsername}\n`;
     md += `- **Target Role:** ${report.targetRole} (${report.experienceLevelRequired})\n`;
+    md += `- **Job Match Score:** **${report.overallMatchScore}/100** (${report.seniorityFit.replace(/_/g, ' ')})\n`;
     md += `- **Summary:** ${supportedCount} Supported · ${partialCount} Partial evidence · ${notFoundCount} Not found\n\n`;
     md += `## Executive Summary\n${report.executiveSummary}\n\n`;
-    md += `## Evidence Matrix\n| Status | Requirement | Category | Citations |\n| :--- | :--- | :--- | :--- |\n`;
+    md += `## Evidence Matrix\n| Status | Priority | Requirement | Category | Citations |\n| :--- | :--- | :--- | :--- | :--- |\n`;
 
     for (const item of report.evidenceMatrix) {
       const label = STATUS_DISPLAY[item.status].label;
+      const priority = item.isMustHave ? 'Must-Have' : 'Nice-to-Have';
       const links = item.permalinks.map((p) => `[Inspect](${p})`).join(', ') || 'None';
-      md += `| ${label} | **${item.skillName}** | ${item.category} | ${links} |\n`;
+      md += `| ${label} | ${priority} | **${item.skillName}** | ${item.category} | ${links} |\n`;
     }
 
     navigator.clipboard.writeText(md);
     setCopiedMd(true);
     setTimeout(() => setCopiedMd(false), 2000);
   };
+
+  const scoreBadgeClass =
+    report.overallMatchScore >= 75
+      ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/70'
+      : report.overallMatchScore >= 50
+      ? 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/70'
+      : 'bg-zinc-100 text-zinc-800 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700';
 
   const handleShareLink = () => {
     const shareUrl = `${window.location.origin}/report/${encodeURIComponent(report.candidateUsername)}`;
@@ -102,8 +111,17 @@ export function ReportHeader({ report }: ReportHeaderProps) {
           </div>
         </div>
 
-        {/* Actions */}
+        {/* Actions & Score */}
         <div className="flex flex-wrap items-center gap-2">
+          <div
+            title="Deterministic score: Must-Haves (70 pts) + Nice-to-Haves (20 pts) + Engineering Quality (10 pts)"
+            className={`inline-flex items-baseline space-x-1 px-3 py-1.5 rounded-lg border text-xs font-mono ${scoreBadgeClass}`}
+          >
+            <span className="font-bold text-sm">{report.overallMatchScore}</span>
+            <span className="opacity-70">/100</span>
+            <span className="ml-1 font-sans font-medium text-[11px] opacity-85">Match</span>
+          </div>
+
           <button
             type="button"
             onClick={() => setShowSummary((prev) => !prev)}

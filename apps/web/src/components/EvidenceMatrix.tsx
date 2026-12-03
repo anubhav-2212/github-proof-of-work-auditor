@@ -31,6 +31,7 @@ export function EvidenceMatrix({
   gapClosingChecklist = [],
 }: EvidenceMatrixProps) {
   const [filter, setFilter] = useState<'ALL' | AuditStatus>('ALL');
+  const [priorityFilter, setPriorityFilter] = useState<'ALL' | 'MUST_HAVE' | 'NICE_TO_HAVE'>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSkillName, setSelectedSkillName] = useState<string>(
     items[0]?.skillName || ''
@@ -39,13 +40,17 @@ export function EvidenceMatrix({
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
       const matchesFilter = filter === 'ALL' || item.status === filter;
+      const matchesPriority =
+        priorityFilter === 'ALL' ||
+        (priorityFilter === 'MUST_HAVE' && item.isMustHave) ||
+        (priorityFilter === 'NICE_TO_HAVE' && !item.isMustHave);
       const matchesSearch =
         item.skillName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
         item.gapOrTradeoff.toLowerCase().includes(searchTerm.toLowerCase());
-      return matchesFilter && matchesSearch;
+      return matchesFilter && matchesPriority && matchesSearch;
     });
-  }, [items, filter, searchTerm]);
+  }, [items, filter, priorityFilter, searchTerm]);
 
   const selectedItem =
     filteredItems.find((i) => i.skillName === selectedSkillName) ||
@@ -152,37 +157,64 @@ export function EvidenceMatrix({
     <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden">
       {/* Split-Screen Top Toolbar */}
       <div className="px-4 sm:px-5 py-3.5 border-b border-zinc-200 dark:border-zinc-800 bg-[#F9FAFB] dark:bg-zinc-950/60 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {(
-            [
-              { key: 'ALL', label: `All (${items.length})` },
-              {
-                key: 'VERIFIED',
-                label: `Supported (${items.filter((i) => i.status === 'VERIFIED').length})`,
-              },
-              {
-                key: 'PARTIAL',
-                label: `Partial (${items.filter((i) => i.status === 'PARTIAL').length})`,
-              },
-              {
-                key: 'UNVERIFIED',
-                label: `Not found (${items.filter((i) => i.status === 'UNVERIFIED').length})`,
-              },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setFilter(tab.key)}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium transition ${
-                filter === tab.key
-                  ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-zinc-800'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                { key: 'ALL', label: `All (${items.length})` },
+                {
+                  key: 'VERIFIED',
+                  label: `Supported (${items.filter((i) => i.status === 'VERIFIED').length})`,
+                },
+                {
+                  key: 'PARTIAL',
+                  label: `Partial (${items.filter((i) => i.status === 'PARTIAL').length})`,
+                },
+                {
+                  key: 'UNVERIFIED',
+                  label: `Not found (${items.filter((i) => i.status === 'UNVERIFIED').length})`,
+                },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setFilter(tab.key)}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium transition ${
+                  filter === tab.key
+                    ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-zinc-800'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <span className="text-zinc-300 dark:text-zinc-700 hidden sm:inline">|</span>
+
+          <div className="flex items-center gap-1">
+            {(
+              [
+                { key: 'ALL', label: 'All Priority' },
+                { key: 'MUST_HAVE', label: 'Must-Have' },
+                { key: 'NICE_TO_HAVE', label: 'Nice-to-Have' },
+              ] as const
+            ).map((pTab) => (
+              <button
+                key={pTab.key}
+                type="button"
+                onClick={() => setPriorityFilter(pTab.key)}
+                className={`px-2 py-1 rounded-md text-[11px] font-medium transition ${
+                  priorityFilter === pTab.key
+                    ? 'bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 border border-transparent'
+                }`}
+              >
+                {pTab.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="relative w-full md:w-64">
@@ -210,7 +242,7 @@ export function EvidenceMatrix({
               {requiredItems.length > 0 && (
                 <div>
                   <div className="px-4 py-2 text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-50/80 dark:bg-zinc-950/40 border-b border-zinc-100 dark:border-zinc-800">
-                    Required ({requiredItems.length})
+                    Must-Have / Required ({requiredItems.length})
                   </div>
                   {requiredItems.map(renderRequirementRow)}
                 </div>
@@ -219,7 +251,7 @@ export function EvidenceMatrix({
               {preferredItems.length > 0 && (
                 <div>
                   <div className="px-4 py-2 text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-50/80 dark:bg-zinc-950/40 border-b border-zinc-100 dark:border-zinc-800">
-                    Preferred ({preferredItems.length})
+                    Nice-to-Have / Preferred ({preferredItems.length})
                   </div>
                   {preferredItems.map(renderRequirementRow)}
                 </div>
@@ -260,8 +292,8 @@ export function EvidenceMatrix({
                   <div className="flex items-center space-x-2 text-xs text-zinc-500 dark:text-zinc-400">
                     <span className="font-mono">{selectedItem.category}</span>
                     <span>•</span>
-                    <span>
-                      {selectedItem.isMustHave ? 'Required qualification' : 'Preferred qualification'}
+                    <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                      {selectedItem.isMustHave ? 'Must-Have (Required)' : 'Nice-to-Have (Preferred)'}
                     </span>
                   </div>
                 </div>
